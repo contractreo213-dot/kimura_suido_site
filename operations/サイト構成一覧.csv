@@ -1,0 +1,10 @@
+﻿ページ,URLパス,目的
+トップページ,/index.html,会社概要と主要サービス・問い合わせ案内
+水道本管工事,/services/water-main.html,主力工事の問い合わせ獲得
+給排水設備工事,/services/plumbing.html,建物設備工事の相談獲得
+配管工事・更新,/services/piping.html,配管・改修案件の相談獲得
+法人・協力会社案件,/partners.html,元請・建設会社との取引相談
+お役立ち情報,/blog/index.html,検索流入の入口
+よくある質問,/faq.html,問い合わせ前の疑問解消
+お問い合わせ,/contact.html,電話問い合わせ
+個人情報保護方針,/legal/privacy.html,個人情報の取扱い説明（要修正）

@@ -1,0 +1,34 @@
+name: Weekly AI article draft
+on:
+  schedule:
+    - cron: "0 0 * * 1" # Monday 09:00 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate a review draft
+        run: node automation/scripts/generate-draft.mjs
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      - name: Create or update review pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/weekly-ai-article
+          delete-branch: true
+          title: "AI記事下書き（公開前確認が必要）"
+          commit-message: "Add weekly AI article draft"
+          body: |
+            AIが作成した記事下書きです。自動公開はされません。
+            技術的内容、会社固有情報、法令・自治体基準、掲載表現を確認し、承認後にマージしてください。
+          add-paths: |
+            content/drafts/**
+            content/draft-topic-history.json
