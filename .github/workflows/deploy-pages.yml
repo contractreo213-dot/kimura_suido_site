@@ -22,6 +22,38 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Fix canonical URLs and generate sitemap
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import quote
+          import re
+          base = "https://contractreo213-dot.github.io/kimura_suido_site"
+          root = Path("site")
+          urls = []
+          for path in root.rglob("*.html"):
+              rel = path.relative_to(root).as_posix()
+              if rel == "404.html":
+                  continue
+              url = base + ("/" if rel == "index.html" else "/" + quote(rel, safe="/"))
+              text = path.read_text(encoding="utf-8")
+              canonical = f'<link rel="canonical" href="{url}">'
+              if re.search(r'<link\\s+rel=["\\']canonical["\\'][^>]*>', text):
+                  text = re.sub(r'<link\\s+rel=["\\']canonical["\\'][^>]*>', canonical, text, count=1)
+              else:
+                  text = re.sub(r'</head>', canonical + "\\n</head>", text, count=1, flags=re.I)
+              path.write_text(text, encoding="utf-8")
+              urls.append(url)
+          sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+          sitemap += [f'  <url><loc>{u}</loc></url>' for u in sorted(urls)]
+          sitemap.append('</urlset>')
+          (root / "sitemap.xml").write_text("\\n".join(sitemap) + "\\n", encoding="utf-8")
+          (root / "robots.txt").write_text(
+              "User-agent: *\\nAllow: /\\nSitemap: " + base + "/sitemap.xml\\n",
+              encoding="utf-8")
+          print(f"Prepared {len(urls)} canonical URLs and sitemap entries.")
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website files
